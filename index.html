@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Círculo cromático exacto</title>
+<style>
+body{
+  margin:0;
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background:#ececec;
+  font-family:Arial;
+  touch-action:none;
+  background-color:black;
+}
+
+.container{
+  position:relative;
+  width:400px;
+  height:400px;
+}
+
+/* ==== RUEDA ==== */
+.color-wheel{
+  position:absolute;
+  inset:0;
+  border-radius:50%;
+  background:conic-gradient(
+    #f18b2a 0deg 30deg,      /* NARANJA */
+    #f4a324 30deg 60deg,     /* AMARILLO NARANJA */
+    #ffd500 60deg 90deg,     /* AMARILLO */
+    #a7c63a 90deg 120deg,    /* AMARILLO VERDOSO */
+    #0f944f 120deg 150deg,   /* VERDE */
+    #2aa094 150deg 180deg,   /* AZUL VERDOSO */
+    #1988d2 180deg 210deg,   /* AZUL */
+    #5732a7 210deg 240deg,   /* AZUL VIOLETA */
+    #7f2a8d 240deg 270deg,   /* VIOLETA */
+    #b51f66 270deg 300deg,   /* ROJO VIOLETA */
+    #df2c2f 300deg 330deg,   /* ROJO */
+    #e45e2a 330deg 360deg    /* ROJO ANARANJADO */
+  );
+  z-index:1;
+}
+
+/* hueco */
+.center{
+  position:absolute;
+  width:56%;
+  height:56%;
+  border-radius:50%;
+  background:#ececec;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  z-index:2;
+}
+
+/* ==== TEXTOS ==== */
+.labels{
+  position:absolute;
+  inset:0;
+  z-index:3;
+  pointer-events:none;
+  widht:200px;
+  
+}
+
+.label{
+  position:fixed;
+  text-aling:center;
+  display: flex;
+  top:50%;
+  left:50%;
+  transform-origin:0 0;
+  font-weight:bold;
+  font-size:10px;
+  color:#111;
+  letter-spacing:1px;
+  text-transform:uppercase;
+  font-family:Arial;
+  width:10px;
+  height:Auto;
+  color:white;
+  display:flex;
+  
+  
+}
+
+/* ==== overlay ==== */
+.overlay{
+  position:absolute;
+  top:50%;
+  left:50%;
+  width:85%;
+  transform:translate(-50%,-50%);
+  z-index:4;
+  cursor:grab;
+  filter:white;
+}
+
+.overlay img{
+  width:100%;
+  pointer-events:none;
+}
+</style>
+</head>
+<body> 
+
+<div class="container" id="container">
+  <div class="color-wheel"></div>
+  <div class="center"></div>
+  <div class="labels" id="labels"></div>
+
+  <div class="overlay" id="overlay">
+    <img src="plantilla.png">
+  </div>
+</div>
+
+<script>
+/* ==== ORDEN EXACTO ==== */
+const nombres = [
+"NARANJA",
+"AMARILLO NARANJA",
+"AMARILLO",
+"AMARILLO VERDOSO",
+"VERDE",
+"AZUL VERDOSO",
+"AZUL",
+"AZUL VIOLETA",
+"VIOLETA",
+"ROJO VIOLETA",
+"ROJO",
+"ROJO ANARANJADO"
+];
+
+const radio = 175;
+const labels = document.getElementById("labels");
+
+nombres.forEach((txt,i)=>{
+  const ang = (360/nombres.length)*i - 90;
+
+  const d = document.createElement("div");
+  d.className="label";
+  d.innerText = txt;
+
+  d.style.transform =
+    rotate(${ang}deg) translate(${radio}px) rotate(90deg);
+
+  labels.appendChild(d);
+});
+
+/* ==== GIRO SUAVE ==== */
+const overlay = document.getElementById("overlay");
+const container = document.getElementById("container");
+
+let angle=0;
+let start=0;
+let spinning=false;
+
+function getAngle(x,y){
+  const r = container.getBoundingClientRect();
+  const cx = r.left+r.width/2;
+  const cy = r.top+r.height/2;
+  return Math.atan2(y-cy,x-cx)*180/Math.PI;
+}
+
+container.addEventListener("mousedown",e=>{
+  spinning=true;
+  start=getAngle(e.clientX,e.clientY)-angle;
+});
+
+window.addEventListener("mousemove",e=>{
+  if(!spinning) return;
+  angle=getAngle(e.clientX,e.clientY)-start;
+  overlay.style.transform=
+    translate(-50%,-50%) rotate(${angle}deg);
+});
+
+window.addEventListener("mouseup",()=>spinning=false);
+
+/* touch */
+container.addEventListener("touchstart",e=>{
+  spinning=true;
+  start=getAngle(e.touches[0].clientX,e.touches[0].clientY)-angle;
+});
+
+window.addEventListener("touchmove",e=>{
+  if(!spinning) return;
+  angle=getAngle(e.touches[0].clientX,e.touches[0].clientY)-start;
+  overlay.style.transform=
+    translate(-50%,-50%) rotate(${angle}deg);
+});
+
+window.addEventListener("touchend",()=>spinning=false);
+</script>
+
+</body>
+</html>
